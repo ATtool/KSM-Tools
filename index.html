@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="google-site-verification" content="QYZooCmFvSPjhO4NmeCoYrquUbiTuINt99ndUMfp4CQ" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KSM Tools — Free browser tools for files and ministry work</title>
+<meta name="description" content="A small collection of free, no-sign-up browser tools: a Google Drive direct link generator and a Tamil Bible Manna JSON generator.">
+<link rel="canonical" href="https://attool.github.io/KSM-Tools/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="KSM Tools">
+<meta property="og:description" content="Free, no-sign-up browser tools for files and ministry work.">
+<meta property="og:url" content="https://attool.github.io/KSM-Tools/">
+<meta name="theme-color" content="#0B0D17">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0B0D17;
+    --bg-alt:#0F1224;
+    --panel: rgba(19,22,41,0.82);
+    --panel-2:#171B33;
+    --border: rgba(255,255,255,0.09);
+    --border-strong: rgba(0,240,255,0.4);
+    --text:#EAF0FF;
+    --text-muted:#8A93B8;
+    --text-dim:#565C7A;
+    --cyan:#00F0FF;
+    --violet:#B14EFF;
+    --lime:#7CFF6B;
+    --coral:#FF5C7A;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter',system-ui,sans-serif;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.brand-font{font-family:'Space Grotesk',system-ui,sans-serif; line-height:1.1;}
+  code,.mono{font-family:'JetBrains Mono',monospace;}
+  a{color:var(--cyan);}
+  *:focus-visible{outline:2px solid var(--cyan); outline-offset:3px; border-radius:6px;}
+
+  /* Header */
+  .site-header{
+    display:flex; justify-content:space-between; align-items:center; gap:16px;
+    padding:26px clamp(20px,5vw,60px);
+    max-width:1100px; margin:0 auto;
+  }
+  .logo{
+    display:flex; align-items:center; gap:10px;
+    font-family:'Space Grotesk'; font-weight:700; font-size:16px; letter-spacing:0.5px;
+    color:var(--text); text-decoration:none;
+  }
+  .logo-mark{
+    width:11px; height:11px; border-radius:50%;
+    background:linear-gradient(135deg,var(--cyan),var(--violet));
+    box-shadow:0 0 14px 2px rgba(0,240,255,0.55);
+  }
+  .logo span{color:var(--text-muted); font-weight:600; letter-spacing:1.5px; margin-left:2px; font-size:13px;}
+  .header-link{
+    color:var(--text-muted); text-decoration:none; font-size:13.5px;
+    border:1px solid var(--border); padding:7px 14px; border-radius:999px;
+    transition:color .18s ease, border-color .18s ease, background .18s ease;
+  }
+  .header-link:hover{color:var(--text); border-color:var(--border-strong); background:rgba(0,240,255,0.06);}
+
+  /* Hero */
+  .hero{
+    position:relative; overflow:hidden;
+    max-width:1100px; margin:0 auto;
+    padding:clamp(28px,6vw,64px) clamp(20px,5vw,60px) clamp(28px,4vw,44px);
+  }
+  .aurora{
+    position:absolute; inset:-30% -10% auto -10%; height:420px; pointer-events:none;
+    background:
+      radial-gradient(45% 60% at 22% 40%, rgba(0,240,255,0.16), transparent 70%),
+      radial-gradient(40% 55% at 78% 25%, rgba(177,78,255,0.15), transparent 70%),
+      radial-gradient(35% 50% at 55% 75%, rgba(124,255,107,0.07), transparent 70%);
+    filter:blur(10px);
+  }
+  .eyebrow{
+    position:relative; margin:0 0 18px; color:var(--cyan);
+    font-size:12px; letter-spacing:2.4px; text-transform:uppercase; font-weight:600;
+  }
+  .hero h1{
+    position:relative; margin:0; font-size:clamp(32px,5.2vw,54px); font-weight:700; letter-spacing:-0.5px;
+  }
+  .grad-text{
+    background:linear-gradient(100deg,var(--cyan),var(--violet) 70%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .subhead{
+    position:relative; margin:20px 0 0; max-width:56ch;
+    color:var(--text-muted); font-size:clamp(15px,1.6vw,17px);
+  }
+  .trust-row{
+    position:relative; margin:22px 0 0; color:var(--text-dim); font-size:13px;
+    display:flex; flex-wrap:wrap; gap:8px 10px; align-items:center;
+  }
+  .dot{width:3px; height:3px; border-radius:50%; background:var(--text-dim); display:inline-block;}
+
+  /* Tool grid */
+  .tools{
+    max-width:1100px; margin:0 auto;
+    padding:8px clamp(20px,5vw,60px) 24px;
+    display:grid; gap:18px; grid-template-columns:repeat(auto-fit,minmax(300px,1fr));
+  }
+  .tool-card{
+    position:relative; display:flex; flex-direction:column; gap:14px;
+    padding:26px 24px 22px; border-radius:16px;
+    background:linear-gradient(180deg,var(--panel),rgba(15,18,36,0.6));
+    border:1px solid var(--border);
+    text-decoration:none; color:inherit; overflow:hidden;
+    transition:border-color .2s ease, transform .2s ease, box-shadow .2s ease;
+  }
+  .tool-card::before{
+    content:""; position:absolute; inset:0 0 auto; height:2px;
+    background:linear-gradient(90deg,var(--cyan),var(--violet));
+    opacity:0.55; transition:opacity .2s ease;
+  }
+  .tool-card:hover{
+    border-color:var(--border-strong); transform:translateY(-3px);
+    box-shadow:0 18px 40px -24px rgba(0,240,255,0.5);
+  }
+  .tool-card:hover::before{opacity:1;}
+  .tool-tag{
+    font-size:11px; letter-spacing:1.6px; text-transform:uppercase;
+    color:var(--text-dim); font-weight:600;
+  }
+  .tool-card h2{margin:0; font-size:21px; font-weight:600; letter-spacing:-0.2px;}
+  .tool-card p{margin:0; color:var(--text-muted); font-size:14.5px;}
+  .tool-foot{
+    margin-top:auto; padding-top:10px;
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+    color:var(--cyan); font-size:13.5px; font-weight:600;
+  }
+  .arrow{transition:transform .2s ease;}
+  .tool-card:hover .arrow{transform:translateX(4px);}
+
+  /* Notes */
+  .notes{
+    max-width:1100px; margin:0 auto;
+    padding:18px clamp(20px,5vw,60px) 60px;
+    display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+  }
+  .note{
+    border:1px solid var(--border); border-radius:12px; padding:18px 18px 16px;
+    background:rgba(23,27,51,0.35);
+  }
+  .note h3{margin:0 0 6px; font-size:14px; font-weight:600; letter-spacing:0.2px;}
+  .note p{margin:0; color:var(--text-dim); font-size:13px;}
+
+  /* Footer */
+  .site-footer{
+    border-top:1px solid var(--border);
+    padding:26px clamp(20px,5vw,60px) 34px;
+    max-width:1100px; margin:0 auto;
+    color:var(--text-muted); font-size:13px;
+    display:flex; flex-wrap:wrap; gap:8px; justify-content:space-between;
+  }
+  .footer-year{color:var(--text-dim); opacity:0.75;}
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.01ms !important; transition-duration:0.01ms !important; scroll-behavior:auto !important;}
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <a class="logo" href="./"><span class="logo-mark"></span>KSM<span>TOOLS</span></a>
+  <a class="header-link" href="https://github.com/ATtool/KSM-Tools" target="_blank" rel="noopener">Source on GitHub</a>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="aurora" aria-hidden="true"></div>
+    <p class="eyebrow">Free utilities · No sign-up</p>
+    <h1>Small tools that<br><span class="grad-text">do one job properly.</span></h1>
+    <p class="subhead">Everything here runs in your browser. No accounts, no uploads, no server-side storage — just a page that does the thing and gets out of the way.</p>
+    <p class="trust-row">
+      <span>Works offline once loaded</span><span class="dot"></span>
+      <span>Nothing leaves your device</span><span class="dot"></span>
+      <span>Open source</span>
+    </p>
+  </section>
+
+  <div class="tools">
+    <a class="tool-card" href="drive-direct-link-generator.html">
+      <span class="tool-tag">Files · Google Drive</span>
+      <h2>Drive Direct Link Generator</h2>
+      <p>Paste any number of Google Drive share links and get back clean direct download links, each paired with its file name. Add an API key for real names, or use file IDs.</p>
+      <span class="tool-foot"><span>Open tool</span><span class="arrow" aria-hidden="true">→</span></span>
+    </a>
+
+    <a class="tool-card" href="manna-generator/">
+      <span class="tool-tag">Ministry · Tamil Bible</span>
+      <h2>Manna JSON Generator</h2>
+      <p>Build the daily Manna entry in seconds: pick a date, type a title, choose a book, chapter and verse from the Tamil Bible, then copy or download the JSON.</p>
+      <span class="tool-foot"><span>Open tool</span><span class="arrow" aria-hidden="true">→</span></span>
+    </a>
+  </div>
+
+  <section class="notes" aria-label="How these tools work">
+    <div class="note">
+      <h3>Runs locally</h3>
+      <p>All processing happens in your browser tab. Your links, keys and text are never sent to a KSM server.</p>
+    </div>
+    <div class="note">
+      <h3>No tracking</h3>
+      <p>No accounts, cookies or analytics scripts. The only network calls are the ones a tool needs to do its job.</p>
+    </div>
+    <div class="note">
+      <h3>Free and open</h3>
+      <p>The source for every tool lives in the public repository. Issues and ideas are welcome there.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div>KSM Tools — built for people who move files, not menus.</div>
+  <div class="footer-year">© 2026 KSM Tools</div>
+</footer>
+
+</body>
+</html>

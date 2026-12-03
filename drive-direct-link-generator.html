@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Drive Direct Link Generator — KSM Tools</title>
+<meta name="description" content="Turn any number of Google Drive share links into direct download links at once, complete with file names.">
+<link rel="canonical" href="https://attool.github.io/KSM-Tools/drive-direct-link-generator.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Drive Direct Link Generator — KSM Tools">
+<meta property="og:description" content="Paste Google Drive share links, get direct download links with file names.">
+<meta property="og:url" content="https://attool.github.io/KSM-Tools/drive-direct-link-generator.html">
+<meta name="theme-color" content="#0B0D17">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0B0D17;
+    --bg-alt:#0F1224;
+    --panel: rgba(19,22,41,0.82);
+    --panel-2:#171B33;
+    --border: rgba(255,255,255,0.09);
+    --border-strong: rgba(0,240,255,0.4);
+    --text:#EAF0FF;
+    --text-muted:#8A93B8;
+    --text-dim:#565C7A;
+    --cyan:#00F0FF;
+    --violet:#B14EFF;
+    --lime:#7CFF6B;
+    --coral:#FF5C7A;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter',system-ui,sans-serif;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,.brand-font{font-family:'Space Grotesk',system-ui,sans-serif;}
+  code, .mono{font-family:'JetBrains Mono',monospace;}
+  a{color:var(--cyan);}
+  *:focus-visible{outline:2px solid var(--cyan); outline-offset:3px; border-radius:6px;}
+
+  /* Header */
+  .site-header{
+    display:flex; justify-content:space-between; align-items:center;
+    padding:26px clamp(20px,5vw,60px);
+    max-width:1100px; margin:0 auto;
+  }
+  .logo{display:flex; align-items:center; gap:10px; font-family:'Space Grotesk'; font-weight:700; font-size:16px; letter-spacing:0.5px;}
+  .logo-mark{
+    width:11px; height:11px; border-radius:50%;
+    background:linear-gradient(135deg,var(--cyan),var(--violet));
+    box-shadow:0 0 14px 2px rgba(0,240,255,0.55);
+  }
+  .logo span{color:var(--text-muted); font-weight:600; letter-spacing:1.5px; margin-left:2px; font-size:13px;}
+  a.logo{color:var(--text); text-decoration:none;}
+  .header-right{display:flex; align-items:center; gap:16px;}
+  .header-tag{color:var(--text-dim); font-size:13px; letter-spacing:0.3px;}
+  .back-link{
+    color:var(--text-muted); text-decoration:none; font-size:13px;
+    border:1px solid var(--border); padding:6px 13px; border-radius:999px;
+    transition:color .18s ease, border-color .18s ease;
+  }
+  .back-link:hover{color:var(--text); border-color:var(--border-strong);}
+  @media (max-width:640px){ .header-tag{display:none;} }
+
+  /* Hero */
+  .hero{
+    position:relative; overflow:hidden;
+    max-width:760px; margin:0 auto; padding:50px 24px 20px;
+    text-align:center;
+  }
+  .aurora{
+    position:absolute; inset:-40px;
+    background:
+      radial-gradient(circle at 20% 30%, rgba(0,240,255,0.28), transparent 42%),
+      radial-gradient(circle at 82% 18%, rgba(177,78,255,0.26), transparent 46%),
+      radial-gradient(circle at 50% 90%, rgba(124,255,107,0.10), transparent 42%);
+    filter:blur(50px);
+    animation:auroraDrift 16s ease-in-out infinite alternate;
+    will-change:transform;
+    z-index:0;
+  }
+  @keyframes auroraDrift{
+    0%{transform:translate(0,0) scale(1);}
+    100%{transform:translate(-3%,4%) scale(1.08);}
+  }
+  .hero > *{position:relative; z-index:1;}
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:8px;
+    font-size:12.5px; letter-spacing:1.2px; text-transform:uppercase;
+    color:var(--text-muted); font-weight:600; margin:0 0 18px;
+  }
+  .eyebrow::before{
+    content:''; width:6px; height:6px; border-radius:50%;
+    background:var(--lime); box-shadow:0 0 8px 1px rgba(124,255,107,0.7);
+  }
+  h1{
+    font-size:clamp(2.1rem,5.2vw,3.4rem);
+    font-weight:700; line-height:1.08; margin:0 0 18px; letter-spacing:-0.5px;
+  }
+  .grad-text{
+    background:linear-gradient(120deg,var(--cyan),var(--violet));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .subhead{
+    color:var(--text-muted); font-size:16px; max-width:520px; margin:0 auto 22px;
+  }
+  .trust-row{
+    color:var(--text-dim); font-size:12.5px; letter-spacing:0.2px; margin-bottom:6px;
+  }
+
+  main{padding-bottom:40px;}
+
+  /* Tool card */
+  .tool-card-wrap{
+    max-width:760px; margin:26px auto 0; padding:1.6px;
+    border-radius:22px;
+    background:linear-gradient(120deg,var(--cyan),var(--violet),var(--cyan));
+    background-size:220% 220%;
+    animation:gradientShift 7s ease infinite;
+    will-change:background-position;
+  }
+  @keyframes gradientShift{
+    0%{background-position:0% 50%;} 50%{background-position:100% 50%;} 100%{background-position:0% 50%;}
+  }
+  @media (max-width:640px){ .tool-card-wrap{margin:26px 16px 0; border-radius:20px;} }
+  .tool-card-inner{
+    position:relative; overflow:hidden;
+    background:var(--panel); backdrop-filter:blur(16px);
+    border-radius:20.5px; padding:clamp(20px,4vw,34px);
+  }
+  .field-row{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:10px;}
+  .field-row label{font-weight:600; font-size:14px;}
+  .counter{font-family:'JetBrains Mono'; font-size:13px; color:var(--text-muted);}
+
+  textarea{
+    width:100%; min-height:160px; resize:vertical;
+    background:var(--bg-alt); color:var(--text);
+    border:1px solid var(--border); border-radius:12px;
+    padding:14px 16px; font-family:'JetBrains Mono'; font-size:13.3px;
+    transition:border-color .2s, box-shadow .2s;
+  }
+  textarea::placeholder{color:var(--text-dim);}
+  textarea:focus{
+    outline:none; border-color:var(--border-strong);
+    box-shadow:0 0 0 3px rgba(0,240,255,0.12);
+  }
+  .hint{color:var(--text-dim); font-size:12.5px; margin:9px 0 0;}
+  .hint a{color:var(--cyan); text-decoration:none;}
+  .hint a:hover{text-decoration:underline;}
+
+  .advanced-toggle{
+    display:flex; align-items:center; gap:7px;
+    background:none; border:none; color:var(--cyan);
+    font-family:'Space Grotesk'; font-weight:600; font-size:13.3px;
+    padding:16px 0 4px; cursor:pointer;
+  }
+  .toggle-icon{
+    display:inline-block; font-size:16px; line-height:1;
+    transition:transform .2s ease;
+  }
+  .advanced-toggle.open .toggle-icon{transform:rotate(45deg);}
+  .advanced-panel{
+    margin-top:8px; padding:16px; background:var(--bg-alt);
+    border:1px solid var(--border); border-radius:12px;
+  }
+  .advanced-panel label{font-size:13px; font-weight:600; display:block; margin-bottom:8px;}
+  .advanced-panel input[type="text"]{
+    width:100%; background:var(--panel-2); color:var(--text);
+    border:1px solid var(--border); border-radius:10px;
+    padding:11px 13px; font-family:'JetBrains Mono'; font-size:13px;
+  }
+  .advanced-panel input[type="text"]:focus{outline:none; border-color:var(--border-strong);}
+
+  details.api-guide{margin-top:14px; border-top:1px dashed var(--border); padding-top:12px;}
+  details.api-guide summary{
+    cursor:pointer; font-weight:600; font-size:12.8px; color:var(--cyan);
+    list-style:none; display:flex; align-items:center; gap:7px; user-select:none;
+  }
+  details.api-guide summary::-webkit-details-marker{display:none;}
+  details.api-guide summary::before{content:'+'; font-size:15px; width:14px; color:var(--cyan);}
+  details.api-guide[open] summary::before{content:'−';}
+  .api-guide-body{margin-top:12px;}
+  .api-guide-body ol{margin:0; padding-left:18px; display:flex; flex-direction:column; gap:9px;}
+  .api-guide-body li{font-size:12.5px; color:var(--text-muted); line-height:1.55;}
+  .api-guide-body li strong{color:var(--text); font-weight:600;}
+  .api-guide-note{
+    margin:14px 0 0; font-size:12px; color:var(--text-dim);
+    padding:11px 13px; background:var(--panel-2); border-radius:8px; border:1px solid var(--border);
+  }
+
+  .scanline{
+    position:absolute; left:0; right:0; top:-4%; height:2px;
+    background:linear-gradient(90deg,transparent,var(--cyan),var(--violet),transparent);
+    box-shadow:0 0 16px 3px rgba(0,240,255,0.55);
+    opacity:0; pointer-events:none;
+  }
+  .scanline.active{opacity:1; animation:scan .5s linear 1;}
+  @keyframes scan{0%{top:-4%;}100%{top:104%;}}
+
+  .actions-row{display:flex; gap:12px; margin-top:22px; flex-wrap:wrap;}
+  button{font-family:'Inter'; cursor:pointer;}
+  .btn-primary{
+    padding:14px 30px; border:none; border-radius:12px;
+    font-family:'Space Grotesk'; font-weight:700; font-size:14.5px;
+    color:#06070D; letter-spacing:0.2px;
+    background:linear-gradient(120deg,var(--cyan),var(--violet),var(--cyan));
+    background-size:220% 220%; animation:gradientShift 5s ease infinite;
+    box-shadow:0 0 24px -4px rgba(0,240,255,0.55);
+    transition:transform .12s ease, box-shadow .12s ease;
+  }
+  .btn-primary:hover:not(:disabled){transform:translateY(-2px); box-shadow:0 6px 28px -4px rgba(177,78,255,0.55);}
+  .btn-primary:active:not(:disabled){transform:translateY(0);}
+  .btn-primary:disabled{opacity:0.55; cursor:not-allowed; animation-play-state:paused;}
+
+  .btn-ghost{
+    padding:14px 22px; border-radius:12px; background:transparent;
+    border:1px solid var(--border); color:var(--text-muted);
+    font-weight:600; font-size:14px; transition:border-color .15s, color .15s;
+  }
+  .btn-ghost:hover{border-color:var(--border-strong); color:var(--text);}
+
+  .btn-secondary{
+    padding:11px 20px; border-radius:10px; background:var(--panel-2);
+    border:1px solid var(--border); color:var(--text);
+    font-weight:600; font-size:13.5px; transition:border-color .15s, transform .12s;
+  }
+  .btn-secondary:hover{border-color:var(--violet); transform:translateY(-1px);}
+
+  /* Results */
+  .results-section{max-width:760px; margin:44px auto 0; padding:0 24px;}
+  @media (max-width:640px){ .results-section{padding:0 16px;} }
+  .results-toolbar{
+    display:flex; justify-content:space-between; align-items:center;
+    flex-wrap:wrap; gap:12px; margin-bottom:18px;
+  }
+  .results-summary{color:var(--text-muted); font-size:13.5px;}
+  .results-actions{display:flex; gap:10px; flex-wrap:wrap;}
+
+  .result-card{
+    display:grid; grid-template-columns:44px 1fr auto; gap:16px; align-items:center;
+    padding:18px 20px; border-radius:14px; background:var(--panel-2);
+    border:1px solid var(--border); border-left:3px solid var(--lime);
+    margin-bottom:12px; opacity:0; transform:translateY(8px);
+    animation:cardIn .32s ease forwards;
+  }
+  .result-card.error{border-left-color:var(--coral);}
+  @keyframes cardIn{to{opacity:1; transform:translateY(0);}}
+  .rc-index{
+    font-family:'JetBrains Mono'; font-size:12.5px; color:var(--text-dim);
+    text-align:center; border-right:1px solid var(--border); padding-right:10px;
+  }
+  .rc-name{font-family:'Space Grotesk'; font-weight:600; font-size:14.5px;}
+  .rc-name.pending{color:var(--text-muted); animation:pulseText 1.2s ease-in-out infinite;}
+  .rc-name.muted{color:var(--text-dim); font-weight:500;}
+  @keyframes pulseText{0%,100%{opacity:0.55;}50%{opacity:1;}}
+  .error-text{color:var(--coral); font-weight:600; font-size:14px;}
+  .rc-id{font-family:'JetBrains Mono'; font-size:11.5px; color:var(--text-dim); margin-top:3px;}
+  .rc-original{font-size:12px; margin-top:4px;}
+  .rc-original a{text-decoration:none; color:var(--cyan);}
+  .rc-original a:hover{text-decoration:underline;}
+  .rc-original-raw{
+    font-family:'JetBrains Mono'; font-size:12px; color:var(--text-dim);
+    word-break:break-all; margin-top:4px;
+  }
+  .rc-link{display:flex; gap:8px; align-items:center;}
+  .rc-link-input{
+    width:210px; max-width:40vw; background:var(--bg-alt); color:var(--text-muted);
+    border:1px solid var(--border); border-radius:8px; padding:9px 11px;
+    font-family:'JetBrains Mono'; font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .rc-copy{
+    background:transparent; border:1px solid var(--cyan); color:var(--cyan);
+    border-radius:8px; padding:9px 16px; font-family:'Space Grotesk'; font-weight:600; font-size:12.5px;
+    transition:background .15s, color .15s, border-color .15s;
+    white-space:nowrap;
+  }
+  .rc-copy:hover{background:rgba(0,240,255,0.1);}
+  .rc-copy.copied{border-color:var(--lime); color:var(--lime);}
+
+  @media (max-width:640px){
+    .result-card{grid-template-columns:1fr; gap:10px;}
+    .rc-index{display:none;}
+    .rc-link{width:100%;}
+    .rc-link-input{width:100%; max-width:none;}
+  }
+
+  /* Footer */
+  .site-footer{
+    text-align:center; padding:50px 20px 40px; margin-top:50px;
+    border-top:1px solid var(--border); color:var(--text-dim); font-size:13px;
+  }
+  .site-footer .footer-year{margin-top:6px; color:var(--text-dim); opacity:0.7;}
+
+  /* Toast */
+  .toast{
+    position:fixed; left:50%; bottom:26px; transform:translate(-50%,10px);
+    background:var(--panel-2); border:1px solid var(--border-strong);
+    color:var(--text); font-family:'Space Grotesk'; font-weight:600; font-size:13.5px;
+    padding:13px 22px; border-radius:12px; box-shadow:0 8px 30px -6px rgba(0,240,255,0.35);
+    opacity:0; pointer-events:none; transition:opacity .2s ease, transform .2s ease; z-index:50;
+  }
+  .toast.show{opacity:1; transform:translate(-50%,0);}
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important; scroll-behavior:auto !important;}
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <a class="logo" href="./"><span class="logo-mark"></span>KSM<span>TOOLS</span></a>
+  <div class="header-right">
+    <div class="header-tag">Drive Direct Link Generator</div>
+    <a class="back-link" href="./">All tools</a>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="aurora" aria-hidden="true"></div>
+    <p class="eyebrow">Free utility · No sign-up</p>
+    <h1>Paste share links.<br><span class="grad-text">Get direct downloads.</span></h1>
+    <p class="subhead">Drop as many Google Drive links as you need. Each one comes back paired with its file name and a ready-to-use direct link.</p>
+    <p class="trust-row">Runs entirely in your browser · Nothing is uploaded · Nothing is stored</p>
+  </section>
+
+  <div class="tool-card-wrap">
+    <div class="tool-card-inner" id="toolCard">
+      <div class="field-row">
+        <label for="linksInput">Your Drive links</label>
+        <span class="counter" id="counter">0 links added</span>
+      </div>
+      <textarea id="linksInput" placeholder="Paste one link per line, or paste Drive's multi-select copy (comma-separated) — both work:
+
+https://drive.google.com/file/d/1A2b3C4d5E6f7G8h9I0jKlMnOpQrStUv/view?usp=sharing
+https://drive.google.com/file/d/2B3c4D5e6F7g8H9i0J1kLmNoPqRsTuVw/view?usp=drive_link, https://drive.google.com/file/d/3C4d5E6f7G8h9I0jKlMnOpQrStUvWxYz/view?usp=drive_link"></textarea>
+      <p class="hint">One link per line, or comma-separated · works with /file/d/… and open?id=… share links · no limit on how many you add</p>
+
+      <button class="advanced-toggle" id="advToggle" type="button" aria-expanded="false">
+        <span class="toggle-icon">+</span> Show real file names (optional)
+      </button>
+      <div class="advanced-panel" id="advPanel" hidden>
+        <label for="apiKey">Google Drive API key</label>
+        <input type="text" id="apiKey" placeholder="AIzaSy…" autocomplete="off" spellcheck="false">
+        <p class="hint">We use this to look up each file's real name. Files must be shared as "Anyone with the link" — private files will show as unavailable. No key? Files are labeled by their file ID instead.</p>
+
+        <details class="api-guide">
+          <summary>How to get a free API key</summary>
+          <div class="api-guide-body">
+            <ol>
+              <li><strong>Go to Google Cloud Console</strong> — open <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">console.cloud.google.com/apis/credentials</a></li>
+              <li><strong>Create a project</strong> — click the project dropdown, choose "New Project," name it anything (e.g. "KSM Tools"), and select it once it's ready</li>
+              <li><strong>Enable the Drive API</strong> — click "+ Enable APIs and Services," search "Google Drive API," open it, and press "Enable"</li>
+              <li><strong>Create an API key</strong> — back on the credentials page, click "+ Create Credentials" → "API Key," then copy the key that appears</li>
+              <li><strong>Restrict it (optional but smart)</strong> — open the key, set "API restrictions" to Google Drive API only, so it can't be used for anything else</li>
+              <li><strong>Paste it above</strong> — drop the key into the field and generate your links</li>
+            </ol>
+            <p class="api-guide-note">Free for up to 1 million lookups a day — no credit card required. Revoke the key anytime from the same credentials page.</p>
+          </div>
+        </details>
+      </div>
+
+      <div class="scanline" id="scanline" aria-hidden="true"></div>
+
+      <div class="actions-row">
+        <button class="btn-primary" id="generateBtn" type="button">
+          <span id="generateBtnText">Generate direct links</span>
+        </button>
+        <button class="btn-ghost" id="clearBtn" type="button">Clear</button>
+      </div>
+    </div>
+  </div>
+
+  <section class="results-section" id="resultsSection" hidden>
+    <div class="results-toolbar">
+      <div class="results-summary" id="resultsSummary"></div>
+      <div class="results-actions">
+        <button class="btn-secondary" id="copyAllBtn" type="button">Copy all</button>
+        <button class="btn-secondary" id="downloadBtn" type="button">Download .txt</button>
+      </div>
+    </div>
+    <div class="results-list" id="resultsList"></div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div>KSM Tools — built for people who move files, not menus.</div>
+  <div class="footer-year">© 2026 KSM Tools</div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  const linksInput = document.getElementById('linksInput');
+  const counter = document.getElementById('counter');
+  const advToggle = document.getElementById('advToggle');
+  const advPanel = document.getElementById('advPanel');
+  const apiKeyInput = document.getElementById('apiKey');
+  const generateBtn = document.getElementById('generateBtn');
+  const generateBtnText = document.getElementById('generateBtnText');
+  const clearBtn = document.getElementById('clearBtn');
+  const scanline = document.getElementById('scanline');
+  const resultsSection = document.getElementById('resultsSection');
+  const resultsSummary = document.getElementById('resultsSummary');
+  const resultsList = document.getElementById('resultsList');
+  const copyAllBtn = document.getElementById('copyAllBtn');
+  const downloadBtn = document.getElementById('downloadBtn');
+  const toast = document.getElementById('toast');
+
+  let currentResults = [];
+  let toastTimer;
+
+  function sleep(ms){ return new Promise(res => setTimeout(res, ms)); }
+
+  function escapeHtml(s){
+    return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  // Splits on any run of whitespace AND/OR commas, so links work whether
+  // they're one per line, comma-separated (Drive's multi-select copy), or both.
+  function getLines(){
+    return linksInput.value.split(/[\s,]+/).map(l => l.trim()).filter(Boolean);
+  }
+
+  function updateCounter(){
+    const n = getLines().length;
+    counter.textContent = n + (n === 1 ? ' link added' : ' links added');
+  }
+  linksInput.addEventListener('input', updateCounter);
+  updateCounter();
+
+  advToggle.addEventListener('click', () => {
+    const expanded = advToggle.getAttribute('aria-expanded') === 'true';
+    advToggle.setAttribute('aria-expanded', String(!expanded));
+    advPanel.hidden = expanded;
+    advToggle.classList.toggle('open', !expanded);
+  });
+
+  function extractFileId(raw){
+    const url = raw.trim();
+    if(!url) return null;
+    let m = url.match(/\/d\/([a-zA-Z0-9_-]{10,})/);
+    if(m) return m[1];
+    m = url.match(/[?&]id=([a-zA-Z0-9_-]{10,})/);
+    if(m) return m[1];
+    if(/^[a-zA-Z0-9_-]{20,50}$/.test(url)) return url;
+    return null;
+  }
+
+  function buildDirectLink(id){
+    return 'https://drive.google.com/uc?export=download&id=' + id;
+  }
+
+  function shortId(id){
+    if(id.length <= 14) return id;
+    return id.slice(0,6) + '…' + id.slice(-4);
+  }
+
+  async function fetchFileName(id, apiKey){
+    const res = await fetch('https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(id) + '?fields=name&key=' + encodeURIComponent(apiKey));
+    if(!res.ok) throw new Error('lookup_failed');
+    const data = await res.json();
+    return data.name || null;
+  }
+
+  async function copyText(text){
+    try{
+      await navigator.clipboard.writeText(text);
+      return true;
+    }catch(e){
+      try{
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        return true;
+      }catch(e2){
+        return false;
+      }
+    }
+  }
+
+  function showToast(msg){
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+  }
+
+  function setGenerating(on){
+    generateBtn.disabled = on;
+    scanline.classList.toggle('active', on);
+    generateBtnText.textContent = on ? 'Generating…' : 'Generate direct links';
+  }
+
+  function cardHtml(r, i){
+    const idx = String(i + 1).padStart(2, '0');
+    const delay = Math.min(i, 20) * 20;
+    if(r.valid){
+      const nameLabel = r.nameStatus === 'pending' ? 'Looking up name…' : (r.nameStatus === 'skipped' ? 'Drive file · ' + shortId(r.id) : (r.name || 'Untitled file'));
+      const nameClass = r.nameStatus === 'pending' ? 'rc-name pending' : (r.nameStatus === 'skipped' ? 'rc-name muted' : 'rc-name');
+      return (
+        '<div class="result-card ok" style="animation-delay:' + delay + 'ms">' +
+          '<div class="rc-index">' + idx + '</div>' +
+          '<div class="rc-body">' +
+            '<div class="' + nameClass + '" data-role="name">' + escapeHtml(nameLabel) + '</div>' +
+            '<div class="rc-id">ID · ' + escapeHtml(shortId(r.id)) + '</div>' +
+            '<div class="rc-original"><a href="' + escapeHtml(r.original) + '" target="_blank" rel="noopener">view original ↗</a></div>' +
+          '</div>' +
+          '<div class="rc-link">' +
+            '<input type="text" readonly value="' + escapeHtml(r.directLink) + '" class="rc-link-input" aria-label="Direct link">' +
+            '<button class="rc-copy" type="button" data-link="' + escapeHtml(r.directLink) + '">Copy</button>' +
+          '</div>' +
+        '</div>'
+      );
+    }
+    return (
+      '<div class="result-card error" style="animation-delay:' + delay + 'ms">' +
+        '<div class="rc-index">' + idx + '</div>' +
+        '<div class="rc-body">' +
+          '<div class="error-text">Couldn\'t find a file ID in this link</div>' +
+          '<div class="rc-original-raw">' + escapeHtml(r.original || '(empty)') + '</div>' +
+        '</div>' +
+        '<div class="rc-link"></div>' +
+      '</div>'
+    );
+  }
+
+  function renderResults(results){
+    // Build once and set innerHTML a single time — far faster than
+    // appending cards one by one, especially for large batches.
+    resultsList.innerHTML = results.map(cardHtml).join('');
+  }
+
+  function updateCardName(cardIndex, status, name){
+    const card = resultsList.children[cardIndex];
+    if(!card) return;
+    const nameEl = card.querySelector('[data-role="name"]');
+    if(!nameEl) return;
+    if(status === 'done'){
+      nameEl.textContent = name;
+      nameEl.className = 'rc-name';
+    } else if(status === 'failed'){
+      nameEl.textContent = 'Name unavailable (private or restricted file)';
+      nameEl.className = 'rc-name muted';
+    }
+  }
+
+  function updateSummary(results){
+    const valid = results.filter(r => r.valid).length;
+    const invalid = results.length - valid;
+    let text = results.length + (results.length === 1 ? ' link processed' : ' links processed') + ' · ' + valid + ' ready';
+    if(invalid) text += ' · ' + invalid + (invalid === 1 ? ' needs attention' : ' need attention');
+    resultsSummary.textContent = text;
+  }
+
+  function buildExportText(results){
+    const now = new Date();
+    const dateStr = now.toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
+    const valid = results.filter(r => r.valid);
+    let out = 'KSM Tools — Google Drive Direct Link Generator\n';
+    out += 'Generated ' + dateStr + ' · ' + valid.length + (valid.length === 1 ? ' link' : ' links') + '\n\n';
+    valid.forEach((r, i) => {
+      out += (i + 1) + '. ' + (r.name || 'Unnamed Drive file') + '\n   ' + r.directLink + '\n\n';
+    });
+    const invalid = results.filter(r => !r.valid);
+    if(invalid.length){
+      out += '--- ' + invalid.length + (invalid.length === 1 ? ' link' : ' links') + ' skipped (no file ID found) ---\n';
+      invalid.forEach(r => { out += r.original + '\n'; });
+    }
+    return out.trim() + '\n';
+  }
+
+  generateBtn.addEventListener('click', async () => {
+    const raw = getLines();
+    if(raw.length === 0){
+      showToast('Paste at least one Drive link first');
+      return;
+    }
+
+    setGenerating(true);
+    await sleep(260);
+
+    const apiKey = apiKeyInput.value.trim();
+    const willFetch = apiKey.length > 0;
+
+    const results = raw.map(line => {
+      const id = extractFileId(line);
+      if(!id){
+        return { original: line, valid: false };
+      }
+      return {
+        original: line,
+        valid: true,
+        id: id,
+        directLink: buildDirectLink(id),
+        name: null,
+        nameStatus: willFetch ? 'pending' : 'skipped'
+      };
+    });
+
+    currentResults = results;
+    resultsSection.hidden = false;
+    renderResults(results);
+    updateSummary(results);
+    setGenerating(false);
+    resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+    if(willFetch){
+      const validResults = results.filter(r => r.valid);
+      const CONCURRENCY = 8;
+      let idx = 0;
+      async function worker(){
+        while(idx < validResults.length){
+          const myIdx = idx++;
+          const r = validResults[myIdx];
+          const cardIndex = results.indexOf(r);
+          try{
+            const name = await fetchFileName(r.id, apiKey);
+            r.name = name || 'Untitled file';
+            r.nameStatus = 'done';
+            updateCardName(cardIndex, 'done', r.name);
+          }catch(e){
+            r.nameStatus = 'failed';
+            updateCardName(cardIndex, 'failed');
+          }
+        }
+      }
+      const workers = [];
+      const workerCount = Math.min(CONCURRENCY, validResults.length);
+      for(let w = 0; w < workerCount; w++) workers.push(worker());
+      await Promise.all(workers);
+    }
+  });
+
+  clearBtn.addEventListener('click', () => {
+    linksInput.value = '';
+    apiKeyInput.value = '';
+    updateCounter();
+    resultsSection.hidden = true;
+    resultsList.innerHTML = '';
+    currentResults = [];
+  });
+
+  resultsList.addEventListener('click', async (e) => {
+    const btn = e.target.closest('.rc-copy');
+    if(!btn) return;
+    const ok = await copyText(btn.dataset.link);
+    if(ok){
+      btn.textContent = 'Copied';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 1400);
+    }else{
+      showToast('Copy failed — select and copy manually');
+    }
+  });
+
+  copyAllBtn.addEventListener('click', async () => {
+    if(!currentResults.length) return;
+    const text = buildExportText(currentResults);
+    const ok = await copyText(text);
+    showToast(ok ? 'Copied all links to clipboard' : "Couldn't copy — try downloading instead");
+  });
+
+  downloadBtn.addEventListener('click', () => {
+    if(!currentResults.length) return;
+    const text = buildExportText(currentResults);
+    const blob = new Blob([text], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'ksm-tools-drive-direct-links.txt';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast('Downloaded as .txt');
+  });
+})();
+</script>
+</body>
+</html>

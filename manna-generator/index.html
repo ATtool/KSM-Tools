@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manna JSON Generator — Tamil Bible | KSM Tools</title>
+<meta name="description" content="Build the daily Manna JSON from the Tamil Bible: choose a date, title, book, chapter and verse, then copy or download the JSON. Runs entirely in your browser.">
+<link rel="canonical" href="https://attool.github.io/KSM-Tools/manna-generator/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Manna JSON Generator — KSM Tools">
+<meta property="og:description" content="Build the daily Manna JSON from the Tamil Bible, right in your browser.">
+<meta property="og:url" content="https://attool.github.io/KSM-Tools/manna-generator/">
+<meta name="theme-color" content="#0B0D17">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0B0D17;
+    --bg-alt: #0F1224;
+    --panel: rgba(19, 22, 41, 0.82);
+    --panel-2: #171B33;
+    --border: rgba(255, 255, 255, 0.09);
+    --border-strong: rgba(0, 240, 255, 0.4);
+    --text: #EAF0FF;
+    --text-muted: #8A93B8;
+    --text-dim: #565C7A;
+    --cyan: #00F0FF;
+    --violet: #B14EFF;
+    --lime: #7CFF6B;
+    --coral: #FF5C7A;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: 'Inter', system-ui, sans-serif; line-height: 1.5;
+    -webkit-font-smoothing: antialiased; padding-bottom: 60px;
+  }
+  h1, h2, h3, .brand-font { font-family: 'Space Grotesk', system-ui, sans-serif; }
+  
+  /* Header & Hero */
+  .site-header {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 26px clamp(20px, 5vw, 60px); max-width: 1100px; margin: 0 auto;
+  }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-family: 'Space Grotesk'; font-size: 16px; color: var(--text); text-decoration: none; letter-spacing: 0.5px; }
+  .logo-mark { width: 11px; height: 11px; border-radius: 50%; background: linear-gradient(135deg, var(--cyan), var(--violet)); box-shadow: 0 0 14px 2px rgba(0,240,255,0.55); }
+  .logo span { color: var(--text-muted); font-weight: 600; letter-spacing: 1.5px; margin-left: 2px; font-size: 13px; }
+  .header-right { display: flex; align-items: center; gap: 16px; }
+  .header-tag { color: var(--text-dim); font-size: 13px; letter-spacing: 0.3px; }
+  .back-link {
+    color: var(--text-muted); text-decoration: none; font-size: 13px;
+    border: 1px solid var(--border); padding: 6px 13px; border-radius: 999px;
+    transition: color .18s ease, border-color .18s ease;
+  }
+  .back-link:hover { color: var(--text); border-color: var(--border-strong); }
+  @media (max-width: 640px) { .header-tag { display: none; } }
+  .site-footer {
+    border-top: 1px solid var(--border); max-width: 1100px; margin: 48px auto 0;
+    padding: 26px clamp(20px, 5vw, 60px) 0; color: var(--text-muted); font-size: 13px;
+    display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between;
+  }
+  .footer-year { color: var(--text-dim); opacity: 0.75; }
+  .hero { position: relative; max-width: 760px; margin: 0 auto; padding: 40px 24px 10px; text-align: center; }
+  h1 { font-size: clamp(2rem, 4vw, 3rem); font-weight: 700; line-height: 1.1; margin: 0 0 10px; }
+  .grad-text { background: linear-gradient(120deg, var(--cyan), var(--violet)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  
+  /* Container & Forms */
+  .tool-card-wrap {
+    max-width: 760px; margin: 26px auto 0; padding: 1.6px; border-radius: 22px;
+    background: linear-gradient(120deg, var(--cyan), var(--violet), var(--cyan));
+    background-size: 220% 220%; animation: gradientShift 7s ease infinite;
+  }
+  @keyframes gradientShift { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+  .tool-card-inner { background: var(--panel); backdrop-filter: blur(16px); border-radius: 20.5px; padding: clamp(20px, 4vw, 34px); }
+  
+  .entry-block { background: var(--panel-2); border: 1px solid var(--border); border-radius: 14px; padding: 20px; margin-bottom: 20px; position: relative; }
+  .entry-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+  .entry-header h3 { margin: 0; font-size: 16px; color: var(--cyan); }
+  .remove-btn { background: transparent; border: none; color: var(--coral); cursor: pointer; font-family: 'Space Grotesk'; font-size: 14px; font-weight: 600; }
+  .remove-btn:hover { text-decoration: underline; }
+
+  /* Inputs */
+  .field-group { margin-bottom: 16px; }
+  label { display: block; font-weight: 600; font-size: 13px; margin-bottom: 6px; color: var(--text-muted); }
+  input[type="date"], input[type="text"], select, textarea {
+    width: 100%; background: var(--bg-alt); color: var(--text); border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px 14px; font-family: 'Inter', sans-serif; font-size: 14px;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  
+  textarea { min-height: 120px; resize: vertical; }
+  textarea.verse-editor { min-height: 80px; font-family: 'JetBrains Mono', monospace; font-size: 13px; border-left: 3px solid var(--cyan); margin-top: 10px; }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--border-strong); box-shadow: 0 0 0 3px rgba(0, 240, 255, 0.12); }
+  
+  .picker-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 10px; }
+  .quick-paste-input { margin-bottom: 12px; border-left: 3px solid var(--violet) !important; }
+
+  /* Buttons */
+  .actions-row { display: flex; gap: 12px; margin-top: 20px; flex-wrap: wrap; }
+  button { font-family: 'Inter'; cursor: pointer; }
+  .btn-primary {
+    padding: 14px 30px; border: none; border-radius: 12px; font-family: 'Space Grotesk'; font-weight: 700; font-size: 14.5px;
+    color: #06070D; background: linear-gradient(120deg, var(--cyan), var(--violet));
+    box-shadow: 0 0 24px -4px rgba(0,240,255,0.55); transition: transform .12s ease;
+  }
+  .btn-primary:hover { transform: translateY(-2px); }
+  .btn-ghost { padding: 14px 22px; border-radius: 12px; background: transparent; border: 1px dashed var(--cyan); color: var(--cyan); font-weight: 600; font-size: 14px; transition: background .15s; width: 100%; text-align: center; }
+  .btn-ghost:hover { background: rgba(0, 240, 255, 0.1); }
+  .btn-secondary { padding: 11px 20px; border-radius: 10px; background: var(--panel-2); border: 1px solid var(--border); color: var(--text); font-weight: 600; font-size: 13.5px; }
+  .btn-secondary:hover { border-color: var(--violet); }
+
+  /* Output */
+  .results-section { max-width: 760px; margin: 40px auto 0; padding: 0 24px; display: none; }
+  .results-toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  #jsonOutput {
+    width: 100%; min-height: 400px; background: var(--bg-alt); color: var(--lime);
+    border: 1px solid var(--border); border-left: 3px solid var(--lime); border-radius: 12px;
+    padding: 16px; font-family: 'JetBrains Mono', monospace; font-size: 13px; white-space: pre-wrap;
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <a class="logo" href="../"><span class="logo-mark"></span>KSM<span>TOOLS</span></a>
+  <div class="header-right">
+    <div class="header-tag">Manna JSON Builder</div>
+    <a class="back-link" href="../">All tools</a>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <h1>Create <span class="grad-text">Manna JSON</span> Easily</h1>
+    <p style="color:var(--text-muted);">Fill the details, pick the verses, and instantly generate your structured JSON file.</p>
+  </section>
+
+  <div class="tool-card-wrap">
+    <div class="tool-card-inner">
+      <div id="entries-container"></div>
+      
+      <button class="btn-ghost" id="addEntryBtn" type="button" style="margin-bottom: 24px;">+ Add Next Day</button>
+      
+      <div class="actions-row" style="border-top: 1px solid var(--border); padding-top: 20px;">
+        <button class="btn-primary" id="generateBtn" type="button" style="width: 100%;">Generate JSON Output</button>
+      </div>
+    </div>
+  </div>
+
+  <section class="results-section" id="resultsSection">
+    <div class="results-toolbar">
+      <div style="color:var(--text-muted); font-size:14px; font-weight:600;">Generated Output</div>
+      <div style="display:flex; gap:10px;">
+        <button class="btn-secondary" id="copyBtn" type="button">Copy JSON</button>
+        <button class="btn-secondary" id="downloadBtn" type="button">Download .json</button>
+      </div>
+    </div>
+    <textarea id="jsonOutput" readonly></textarea>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div>KSM Tools — built for people who move files, not menus.</div>
+  <div class="footer-year">© 2026 KSM Tools</div>
+</footer>
+
+<!-- Load converted Database Data -->
+<script src="bible_data.js"></script>
+
+<script>
+// Books JSON Data
+const books = [
+  {"id": 1, "name_ta": "ஆதியாகமம்"}, {"id": 2, "name_ta": "யாத்திராகமம்"}, {"id": 3, "name_ta": "லேவியராகமம்"},
+  {"id": 4, "name_ta": "எண்ணாகமம்"}, {"id": 5, "name_ta": "உபாகமம்"}, {"id": 6, "name_ta": "யோசுவா"},
+  {"id": 7, "name_ta": "நியாயாதிபதிகள்"}, {"id": 8, "name_ta": "ரூத்"}, {"id": 9, "name_ta": "1 சாமுவேல்"},
+  {"id": 10, "name_ta": "2 சாமுவேல்"}, {"id": 11, "name_ta": "1 இராஜாக்கள்"}, {"id": 12, "name_ta": "2 இராஜாக்கள்"},
+  {"id": 13, "name_ta": "1 நாளாகமம்"}, {"id": 14, "name_ta": "2 நாளாகமம்"}, {"id": 15, "name_ta": "எஸ்றா"},
+  {"id": 16, "name_ta": "நெகேமியா"}, {"id": 17, "name_ta": "எஸ்தர்"}, {"id": 18, "name_ta": "யோபு"},
+  {"id": 19, "name_ta": "சங்கீதம்"}, {"id": 20, "name_ta": "நீதிமொழிகள்"}, {"id": 21, "name_ta": "பிரசங்கி"},
+  {"id": 22, "name_ta": "உன்னதப்பாட்டு"}, {"id": 23, "name_ta": "ஏசாயா"}, {"id": 24, "name_ta": "எரேமியா"},
+  {"id": 25, "name_ta": "புலம்பல்"}, {"id": 26, "name_ta": "எசேக்கியேல்"}, {"id": 27, "name_ta": "தானியேல்"},
+  {"id": 28, "name_ta": "ஓசியா"}, {"id": 29, "name_ta": "யோவேல்"}, {"id": 30, "name_ta": "ஆமோஸ்"},
+  {"id": 31, "name_ta": "ஒபதியா"}, {"id": 32, "name_ta": "யோனா"}, {"id": 33, "name_ta": "மீகா"},
+  {"id": 34, "name_ta": "நாகூம்"}, {"id": 35, "name_ta": "ஆபகூக்"}, {"id": 36, "name_ta": "செப்பனியா"},
+  {"id": 37, "name_ta": "ஆகாய்"}, {"id": 38, "name_ta": "சகரியா"}, {"id": 39, "name_ta": "மல்கியா"},
+  {"id": 40, "name_ta": "மத்தேயு"}, {"id": 41, "name_ta": "மாற்கு"}, {"id": 42, "name_ta": "லூக்கா"},
+  {"id": 43, "name_ta": "யோவான்"}, {"id": 44, "name_ta": "அப்போஸ்தலர்"}, {"id": 45, "name_ta": "ரோமர்"},
+  {"id": 46, "name_ta": "1 கொரிந்தியர்"}, {"id": 47, "name_ta": "2 கொரிந்தியர்"}, {"id": 48, "name_ta": "கலாத்தியர்"},
+  {"id": 49, "name_ta": "எபேசியர்"}, {"id": 50, "name_ta": "பிலிப்பியர்"}, {"id": 51, "name_ta": "கொலோசெயர்"},
+  {"id": 52, "name_ta": "1 தெசலோனிக்கேயர்"}, {"id": 53, "name_ta": "2 தெசலோனிக்கேயர்"}, {"id": 54, "name_ta": "1 தீமோத்தேயு"},
+  {"id": 55, "name_ta": "2 தீமோத்தேயு"}, {"id": 56, "name_ta": "தீத்து"}, {"id": 57, "name_ta": "பிலேமோன்"},
+  {"id": 58, "name_ta": "எபிரெயர்"}, {"id": 59, "name_ta": "யாக்கோபு"}, {"id": 60, "name_ta": "1 பேதுரு"},
+  {"id": 61, "name_ta": "2 பேதுரு"}, {"id": 62, "name_ta": "1 யோவான்"}, {"id": 63, "name_ta": "2 யோவான்"},
+  {"id": 64, "name_ta": "3 யோவான்"}, {"id": 65, "name_ta": "யூதா"}, {"id": 66, "name_ta": "வெளிப்படுத்தின விசேஷம்"}
+];
+
+let entryCount = 0;
+const container = document.getElementById('entries-container');
+
+// Load fallback if BIBLE_DATA is missing
+if (typeof BIBLE_DATA === 'undefined') {
+  window.BIBLE_DATA = {};
+  console.warn("BIBLE_DATA not found. Please run the python script and include bible_data.js");
+}
+
+function createEntry(defaultDate) {
+  entryCount++;
+  const id = `entry-${entryCount}`;
+  
+  const bookOptions = `<option value="" disabled selected>Select Book</option>` + 
+    books.map(b => `<option value="${b.id}">${b.name_ta}</option>`).join('');
+
+  const html = `
+    <div class="entry-block" id="${id}">
+      <div class="entry-header">
+        <h3>Day Entry</h3>
+        ${entryCount > 1 ? `<button class="remove-btn" onclick="document.getElementById('${id}').remove()">Remove</button>` : ''}
+      </div>
+      
+      <div class="field-group">
+        <label>1. Date</label>
+        <input type="date" class="date-input" value="${defaultDate}" required>
+      </div>
+      
+      <div class="field-group">
+        <label>2. Title</label>
+        <input type="text" class="title-input" placeholder="e.g. நம்பிக்கையின் வேர்" required>
+      </div>
+
+      <div class="field-group">
+        <label>3. Pick Bible Verse (Type, Select or Paste)</label>
+        
+        <input type="text" class="quick-paste-input" placeholder="Paste Option: (e.g. ஆதியாகமம் 2:3 or யோவான் 11:11)">
+        
+        <div class="picker-row">
+          <select class="book-select">${bookOptions}</select>
+          
+          <!-- Type="text" allows both selecting from dropdown arrow and typing in Firefox/Chrome -->
+          <input type="text" inputmode="numeric" class="chapter-input" list="chap-list-${entryCount}" placeholder="Chapter" disabled autocomplete="off">
+          <datalist id="chap-list-${entryCount}"></datalist>
+          
+          <input type="text" inputmode="numeric" class="verse-input" list="verse-list-${entryCount}" placeholder="Verse" disabled autocomplete="off">
+          <datalist id="verse-list-${entryCount}"></datalist>
+        </div>
+        <textarea class="verse-editor" placeholder="Selected verse will appear here to edit..."></textarea>
+      </div>
+
+      <div class="field-group">
+        <label>4. Content</label>
+        <textarea class="content-input" placeholder="Paste the reading content here..."></textarea>
+      </div>
+    </div>
+  `;
+  container.insertAdjacentHTML('beforeend', html);
+  attachEvents(id);
+}
+
+function attachEvents(entryId) {
+  const block = document.getElementById(entryId);
+  
+  const pasteInput = block.querySelector('.quick-paste-input');
+  const bookSel = block.querySelector('.book-select');
+  const chapInput = block.querySelector('.chapter-input');
+  const chapList = block.querySelector(`datalist[id^="chap-list"]`);
+  const verseInput = block.querySelector('.verse-input');
+  const verseList = block.querySelector(`datalist[id^="verse-list"]`);
+  const verseEditor = block.querySelector('.verse-editor');
+
+  function fetchVerse() {
+    const bookId = bookSel.value;
+    const chapId = chapInput.value;
+    const verseId = verseInput.value;
+    
+    if(bookId && chapId && verseId && BIBLE_DATA[bookId] && BIBLE_DATA[bookId][chapId] && BIBLE_DATA[bookId][chapId][verseId]) {
+      const rawText = BIBLE_DATA[bookId][chapId][verseId];
+      const bookName = bookSel.options[bookSel.selectedIndex].text;
+      verseEditor.value = `${rawText} \n- ${bookName} ${chapId}:${verseId}`;
+    }
+  }
+
+  // Update chapter options when a book is selected
+  bookSel.addEventListener('change', (e) => {
+    const bookId = e.target.value;
+    chapInput.value = '';
+    verseInput.value = '';
+    chapList.innerHTML = '';
+    verseList.innerHTML = '';
+    verseInput.disabled = true;
+    
+    if(BIBLE_DATA[bookId]) {
+      const chapters = Object.keys(BIBLE_DATA[bookId]).sort((a,b)=>a-b);
+      chapters.forEach(c => { chapList.innerHTML += `<option value="${c}">`; });
+      chapInput.disabled = false;
+      chapInput.focus();
+    } else {
+      chapInput.disabled = true;
+    }
+  });
+
+  // Update verse options when chapter is selected or typed
+  chapInput.addEventListener('input', (e) => {
+    const bookId = bookSel.value;
+    const chapId = e.target.value;
+    verseList.innerHTML = '';
+    
+    if(bookId && chapId && BIBLE_DATA[bookId] && BIBLE_DATA[bookId][chapId]) {
+      const verses = Object.keys(BIBLE_DATA[bookId][chapId]).sort((a,b)=>a-b);
+      verses.forEach(v => { verseList.innerHTML += `<option value="${v}">`; });
+      verseInput.disabled = false;
+    } else {
+       verseInput.disabled = true;
+    }
+    fetchVerse();
+  });
+
+  // Fetch when verse is typed or selected
+  verseInput.addEventListener('input', fetchVerse);
+
+  // Quick Paste Feature
+  pasteInput.addEventListener('input', (e) => {
+    const pasteVal = e.target.value.trim();
+    // Regex to match format like "ஆதியாகமம் 2:3" or "1 சாமுவேல் 15:2"
+    const match = pasteVal.match(/^(.+?)\s+(\d+)\s*[:.]\s*(\d+)$/);
+    
+    if (match) {
+      const bookName = match[1].trim();
+      const chap = match[2];
+      const verse = match[3];
+      
+      const bookObj = books.find(b => b.name_ta === bookName);
+      if(bookObj) {
+        bookSel.value = bookObj.id;
+        
+        chapList.innerHTML = '';
+        if(BIBLE_DATA[bookObj.id]) {
+            const chapters = Object.keys(BIBLE_DATA[bookObj.id]).sort((a,b)=>a-b);
+            chapters.forEach(c => { chapList.innerHTML += `<option value="${c}">`; });
+        }
+        chapInput.value = chap;
+        chapInput.disabled = false;
+        
+        verseList.innerHTML = '';
+        if(BIBLE_DATA[bookObj.id] && BIBLE_DATA[bookObj.id][chap]) {
+            const verses = Object.keys(BIBLE_DATA[bookObj.id][chap]).sort((a,b)=>a-b);
+            verses.forEach(v => { verseList.innerHTML += `<option value="${v}">`; });
+        }
+        verseInput.value = verse;
+        verseInput.disabled = false;
+        
+        fetchVerse();
+      }
+    }
+  });
+}
+
+// Add Next Day automatically increments the date
+document.getElementById('addEntryBtn').addEventListener('click', () => {
+  const dates = document.querySelectorAll('.date-input');
+  let nextDateStr = '';
+  
+  if (dates.length > 0) {
+    const lastDateVal = dates[dates.length - 1].value;
+    if (lastDateVal) {
+      const d = new Date(lastDateVal);
+      d.setDate(d.getDate() + 1);
+      nextDateStr = d.toISOString().split('T')[0];
+    }
+  }
+  createEntry(nextDateStr);
+});
+
+// JSON Generation with Custom Formatting Requirements
+document.getElementById('generateBtn').addEventListener('click', () => {
+  const blocks = document.querySelectorAll('.entry-block');
+  const result = {};
+  
+  blocks.forEach(block => {
+    const date = block.querySelector('.date-input').value;
+    const title = block.querySelector('.title-input').value;
+    const verse = block.querySelector('.verse-editor').value;
+    const content = block.querySelector('.content-input').value;
+    
+    if(date) {
+      result[date] = {
+        title: title,
+        verse: verse,
+        content: content
+      };
+    }
+  });
+
+  const outputArea = document.getElementById('jsonOutput');
+  
+  // Create standard JSON
+  let jsonString = JSON.stringify(result, null, 2).trim();
+  
+  // Remove the first '{' and the last '}' 
+  jsonString = jsonString.substring(1, jsonString.length - 1).trimEnd();
+  
+  // Apply the custom formatting requested (Start with '},' and end with '}\n}')
+  // Now it will append only 2 closing braces, which together with the final entry's brace makes exactly 3.
+  const finalStr = '},\n' + jsonString + '\n}\n}';
+  
+  outputArea.value = finalStr;
+  
+  document.getElementById('resultsSection').style.display = 'block';
+  document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth' });
+});
+
+// Copy JSON
+document.getElementById('copyBtn').addEventListener('click', async (e) => {
+  const text = document.getElementById('jsonOutput').value;
+  await navigator.clipboard.writeText(text);
+  e.target.textContent = 'Copied!';
+  setTimeout(() => e.target.textContent = 'Copy JSON', 1500);
+});
+
+// Download JSON
+document.getElementById('downloadBtn').addEventListener('click', () => {
+  const text = document.getElementById('jsonOutput').value;
+  const blob = new Blob([text], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'manna.json';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+});
+
+// Initialize first empty block
+createEntry('');
+</script>
+</body>
+</html>
